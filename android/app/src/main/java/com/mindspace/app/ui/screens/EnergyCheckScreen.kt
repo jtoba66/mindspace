@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,26 +16,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.BatteryAlert
-import androidx.compose.material.icons.filled.ElectricBolt
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontStyle
@@ -43,12 +31,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mindspace.app.ui.components.MindSpaceBackdrop
-import com.mindspace.app.ui.components.MiniAvatarStack
-import com.mindspace.app.ui.components.mindSpaceCardColor
 import com.mindspace.app.ui.components.squishyClick
-import com.mindspace.app.ui.theme.PrimaryFixed
-import com.mindspace.app.ui.theme.SecondaryFixed
-import com.mindspace.app.ui.theme.TertiaryFixed
+import com.mindspace.app.ui.theme.PrimaryFixedDim
+import com.mindspace.app.ui.theme.SecondaryFixedDim
+import com.mindspace.app.ui.theme.TertiaryFixedDim
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -62,61 +48,63 @@ fun EnergyCheckScreen(
     val haptic = LocalHapticFeedback.current
 
     MindSpaceBackdrop(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize(),
+        hue = "primary"
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 26.dp),
+                .padding(horizontal = 28.dp, vertical = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(48.dp))
 
-            Surface(
-                color = PrimaryFixed,
-                shape = RoundedCornerShape(26.dp),
-                shadowElevation = 10.dp
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ElectricBolt,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(16.dp).size(34.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(28.dp))
-
+            // Main headline - serif
             Text(
                 text = "How is your energy right now?",
-                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Black),
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontSize = 32.sp,
+                    lineHeight = 38.sp,
+                    letterSpacing = (-0.64).sp,
+                    fontWeight = FontWeight.Normal
+                ),
                 color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 300.dp)
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = "Let's check in with your battery. Your MindSpace sessions will adapt to meet you where you are.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.widthIn(max = 320.dp)
             )
 
-            Spacer(modifier = Modifier.height(34.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
+            // Subtitle
+            Text(
+                text = "Let's check in with your battery. Your MindSpace sessions will adapt to meet you where you are.",
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 15.sp,
+                    lineHeight = 22.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 300.dp)
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            // Energy options as ruled list
             Column(
-                modifier = Modifier.widthIn(max = 380.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+                modifier = Modifier
+                    .widthIn(max = 380.dp)
+                    .fillMaxWidth()
             ) {
-                EnergyOption(
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                )
+
+                EnergyListItem(
+                    index = "01",
                     title = "Low",
                     subtitle = "I need something gentle and restorative.",
-                    icon = Icons.Default.BatteryAlert,
-                    iconBgColor = TertiaryFixed,
-                    iconTintColor = MaterialTheme.colorScheme.tertiary,
+                    dotColor = TertiaryFixedDim,
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onSelectionChanged("low")
@@ -124,12 +112,16 @@ fun EnergyCheckScreen(
                     }
                 )
 
-                EnergyOption(
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                )
+
+                EnergyListItem(
+                    index = "02",
                     title = "Steady",
                     subtitle = "I'm feeling balanced and ready to focus.",
-                    icon = Icons.Default.LightMode,
-                    iconBgColor = SecondaryFixed,
-                    iconTintColor = MaterialTheme.colorScheme.secondary,
+                    dotColor = SecondaryFixedDim,
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onSelectionChanged("steady")
@@ -137,92 +129,104 @@ fun EnergyCheckScreen(
                     }
                 )
 
-                EnergyOption(
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                )
+
+                EnergyListItem(
+                    index = "03",
                     title = "Ready",
                     subtitle = "I've got high vibes and big energy!",
-                    icon = Icons.Default.AutoAwesome,
-                    iconBgColor = PrimaryFixed,
-                    iconTintColor = MaterialTheme.colorScheme.primary,
+                    dotColor = PrimaryFixedDim,
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onSelectionChanged("ready")
                         onReady()
                     }
                 )
+
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                )
             }
 
             Spacer(modifier = Modifier.weight(1f))
 
-            MiniAvatarStack()
-            Spacer(modifier = Modifier.height(16.dp))
+            // Footer - simple italic line
             Text(
-                text = "DYNAMIC PLANNING",
-                style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.8.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = "Listen first. Plan second.",
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontStyle = FontStyle.Italic,
+                    fontSize = 15.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = "\"Taking a moment to listen to your body is the first step to a better day.\"",
-                style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 280.dp)
-            )
-            Spacer(modifier = Modifier.height(88.dp))
+
+            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }
 
 @Composable
-private fun EnergyOption(
+private fun EnergyListItem(
+    index: String,
     title: String,
     subtitle: String,
-    icon: ImageVector,
-    iconBgColor: Color,
-    iconTintColor: Color,
+    dotColor: Color,
     onClick: () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(30.dp),
-        color = mindSpaceCardColor(lightAlpha = 0.9f),
-        shadowElevation = 10.dp,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .squishyClick(onClick = onClick)
+            .padding(vertical = 24.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalAlignment = Alignment.CenterVertically
+        // Index number
+        Text(
+            text = index,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 11.sp,
+                letterSpacing = 0.12.sp,
+                fontWeight = FontWeight.Normal
+            ),
+            color = MaterialTheme.colorScheme.outline
+        )
+
+        // Colored dot
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .background(dotColor, CircleShape)
+        )
+
+        // Title and subtitle
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(58.dp)
-                    .background(iconBgColor, RoundedCornerShape(18.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTintColor,
-                    modifier = Modifier.size(30.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.size(18.dp))
-
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = 26.sp,
+                    lineHeight = 30.sp,
+                    letterSpacing = (-0.26).sp,
+                    fontWeight = FontWeight.Normal
+                ),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

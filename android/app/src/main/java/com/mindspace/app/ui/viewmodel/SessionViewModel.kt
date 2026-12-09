@@ -10,15 +10,19 @@ import com.mindspace.app.data.repository.SessionRepository
 import kotlinx.coroutines.launch
 
 sealed class SessionUiState {
+    object FirstRun : SessionUiState()
+    data class WelcomeBack(val lastAnchor: String? = null) : SessionUiState()
     object Idle : SessionUiState()
     object Processing : SessionUiState()
     data class Success(val response: PlanResponse) : SessionUiState()
+    data class AnchorFocus(val anchor: String, val gentleSteps: List<String> = emptyList()) : SessionUiState()
+    object SessionClosing : SessionUiState()
     data class Error(val message: String) : SessionUiState()
 }
 
 class SessionViewModel(private val repository: SessionRepository) : ViewModel() {
-    
-    var uiState: SessionUiState by mutableStateOf(SessionUiState.Idle)
+
+    var uiState: SessionUiState by mutableStateOf(SessionUiState.FirstRun)
         private set
 
     var journeyState: List<PlanResponse> by mutableStateOf(emptyList())
@@ -28,6 +32,29 @@ class SessionViewModel(private val repository: SessionRepository) : ViewModel() 
     var isPrivateMode: Boolean by mutableStateOf(false)
     var isDarkMode: Boolean by mutableStateOf(true)
     var selectedEnergy: String? by mutableStateOf(null)
+
+    private var isFirstRun: Boolean by mutableStateOf(true)
+    private var currentAnchor: String? by mutableStateOf(null)
+
+    init {
+        checkFirstRun()
+    }
+
+    private fun checkFirstRun() {
+        viewModelScope.launch {
+            fetchJourney()
+            isFirstRun = journeyState.isEmpty()
+            uiState = if (isFirstRun) {
+                SessionUiState.FirstRun
+            } else {
+                // Get last anchor if it exists
+                val lastAnchor = journeyState.firstOrNull()
+                    ?.sections?.firstOrNull()
+                    ?.items?.firstOrNull()
+                SessionUiState.WelcomeBack(lastAnchor)
+            }
+        }
+    }
 
     fun submitBrainDump() {
         if (currentInput.isBlank()) return
@@ -76,5 +103,44 @@ class SessionViewModel(private val repository: SessionRepository) : ViewModel() 
         uiState = SessionUiState.Idle
         currentInput = ""
         selectedEnergy = null
+    }
+
+    fun startNewSession() {
+        uiState = SessionUiState.Idle
+        currentInput = ""
+        selectedEnergy = null
+    }
+
+    fun continueLastSession() {
+        // Resume from last anchor
+        val lastResponse = journeyState.firstOrNull()
+        if (lastResponse != null) {
+            uiState = SessionUiState.Success(lastResponse)
+        } else {
+            startNewSession()
+        }
+    }
+
+    fun focusOnAnchor(anchor: String, gentleSteps: List<String> = emptyList()) {
+        currentAnchor = anchor
+        uiState = SessionUiState.AnchorFocus(anchor, gentleSteps)
+    }
+
+    fun completeAnchor() {
+        uiState = SessionUiState.SessionClosing
+    }
+
+    fun returnToHome() {
+        val lastAnchor = journeyState.firstOrNull()
+            ?.sections?.firstOrNull()
+            ?.items?.firstOrNull()
+        uiState = SessionUiState.WelcomeBack(lastAnchor)
+    }
+
+    fun viewFullSession() {
+        val lastResponse = journeyState.firstOrNull()
+        if (lastResponse != null) {
+            uiState = SessionUiState.Success(lastResponse)
+        }
     }
 }

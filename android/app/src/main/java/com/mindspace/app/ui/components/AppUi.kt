@@ -50,58 +50,61 @@ import com.mindspace.app.ui.theme.TertiaryFixed
 @Composable
 fun MindSpaceBackdrop(
     modifier: Modifier = Modifier,
+    hue: String = "primary",
     content: @Composable BoxScope.() -> Unit
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "backdrop")
     val scale1 by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = 1.15f,
-        animationSpec = infiniteRepeatable(tween(5000), RepeatMode.Reverse),
+        targetValue = 1.06f,
+        animationSpec = infiniteRepeatable(tween(9000), RepeatMode.Reverse),
         label = "orb1"
     )
     val scale2 by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(tween(7000), RepeatMode.Reverse),
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(tween(11000), RepeatMode.Reverse),
         label = "orb2"
     )
-    val scale3 by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.12f,
-        animationSpec = infiniteRepeatable(tween(6000), RepeatMode.Reverse),
-        label = "orb3"
-    )
+
+    val isDarkMode = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+    // Color mapping based on hue and theme
+    val primaryOrbColor = if (isDarkMode) Color(0xFF3E1A36) else PrimaryFixed
+    val secondaryOrbColor = if (isDarkMode) Color(0xFF2E1E44) else SecondaryFixed
+    val tertiaryOrbColor = if (isDarkMode) Color(0xFF0D2E3F) else TertiaryFixed
+
+    val mainOrbColor = when (hue) {
+        "secondary" -> secondaryOrbColor
+        "tertiary" -> tertiaryOrbColor
+        else -> primaryOrbColor
+    }
+
+    val distantOrbColor = if (isDarkMode) Color(0xFF0A2338) else TertiaryFixed
 
     Box(
         modifier = modifier
             .background(MaterialTheme.colorScheme.background)
     ) {
+        // Main distant wash - larger, more blurred effect
         DecorativeOrb(
-            color = PrimaryFixed,
-            size = 220.dp,
-            alpha = 0.35f,
+            color = mainOrbColor,
+            size = 460.dp,
+            alpha = if (isDarkMode) 0.45f else 0.26f,
             alignment = Alignment.TopStart,
-            offsetX = 32.dp,
-            offsetY = 80.dp,
+            offsetX = 100.dp,
+            offsetY = 250.dp,
             scale = scale1
         )
+        // Secondary very distant orb
         DecorativeOrb(
-            color = TertiaryFixed,
-            size = 240.dp,
-            alpha = 0.28f,
-            alignment = Alignment.BottomEnd,
-            offsetX = (-18).dp,
-            offsetY = (-90).dp,
+            color = distantOrbColor,
+            size = 320.dp,
+            alpha = if (isDarkMode) 0.35f else 0.14f,
+            alignment = Alignment.TopEnd,
+            offsetX = 60.dp,
+            offsetY = (-40).dp,
             scale = scale2
-        )
-        DecorativeOrb(
-            color = SecondaryFixed,
-            size = 180.dp,
-            alpha = 0.18f,
-            alignment = Alignment.CenterEnd,
-            offsetX = 54.dp,
-            offsetY = 0.dp,
-            scale = scale3
         )
         content()
     }
@@ -144,7 +147,7 @@ fun MindSpaceQuotePanel(
         modifier = modifier,
         shape = RoundedCornerShape(28.dp),
         color = Color.Transparent,
-        shadowElevation = 8.dp
+        shadowElevation = 2.dp
     ) {
         Box(
             modifier = Modifier
@@ -260,6 +263,106 @@ private fun BoxScope.DecorativeOrb(
     )
 }
 
+@Composable
+fun MindSpaceTabBar(
+    activeTab: String = "dump",
+    onTabClick: (String) -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    val isDarkMode = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+    Surface(
+        modifier = modifier
+            .padding(horizontal = 14.dp, vertical = 18.dp)
+            .size(width = 380.dp, height = 62.dp),
+        shape = CircleShape,
+        color = if (isDarkMode) {
+            Color(0xFF1F1822).copy(alpha = 0.75f)
+        } else {
+            Color.White.copy(alpha = 0.86f)
+        },
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (isDarkMode) {
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            }
+        ),
+        shadowElevation = if (isDarkMode) 0.dp else 2.dp
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp),
+            horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TabItem("dump", "Dump", activeTab == "dump") { onTabClick("dump") }
+            TabItem("plan", "Plan", activeTab == "plan") { onTabClick("plan") }
+            TabItem("journey", "Journey", activeTab == "journey") { onTabClick("journey") }
+            TabItem("you", "You", activeTab == "you") { onTabClick("you") }
+        }
+    }
+}
+
+@Composable
+private fun TabItem(
+    id: String,
+    label: String,
+    isActive: Boolean,
+    onClick: () -> Unit
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+        modifier = Modifier
+            .clickable(
+                onClick = onClick,
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() }
+            )
+            .padding(6.dp)
+    ) {
+        // Simple icon placeholder (would be replaced with actual icons)
+        Box(
+            modifier = Modifier.size(22.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = when (id) {
+                    "dump" -> "↓"
+                    "plan" -> "≡"
+                    "journey" -> "∼"
+                    "you" -> "◯"
+                    else -> "·"
+                },
+                fontSize = 18.sp,
+                color = if (isActive) Primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+            )
+        }
+
+        Text(
+            text = label.uppercase(),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 9.sp,
+                letterSpacing = 0.12.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            color = if (isActive) Primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+        )
+
+        // Active dot indicator
+        if (isActive) {
+            Box(
+                modifier = Modifier
+                    .size(5.dp)
+                    .background(Primary, CircleShape)
+            )
+        } else {
+            Box(modifier = Modifier.size(5.dp))
+        }
+    }
+}
+
 fun Modifier.squishyClick(
     interactionSource: MutableInteractionSource? = null,
     onClick: () -> Unit
@@ -267,7 +370,7 @@ fun Modifier.squishyClick(
     val actualInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
     val isPressed by actualInteractionSource.collectIsPressedAsState()
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    
+
     val scale by animateFloatAsState(
         targetValue = if (isPressed) 0.94f else 1f,
         animationSpec = spring(
@@ -276,7 +379,7 @@ fun Modifier.squishyClick(
         ),
         label = "squishyScale"
     )
-    
+
     this
         .graphicsLayer {
             scaleX = scale

@@ -85,108 +85,16 @@ fun MindSpaceApp() {
             return SessionViewModel(repository) as T
         }
     })
-    var showReflectHelp by remember { mutableStateOf(false) }
-    var showSettingsHelp by remember { mutableStateOf(false) }
-
     MindSpaceTheme(darkTheme = viewModel.isDarkMode) {
-
-        val navBackStackEntry by navController.currentBackStackEntryAsState()
-        val currentDestination = navBackStackEntry?.destination
-        val currentRoute = currentDestination?.route
-        val chromeRoutes = remember { items.map { it.route } + "energy_check" }
-        val showChrome = currentRoute in chromeRoutes
-        val selectedBottomRoute = when (currentRoute) {
-            "energy_check" -> Screen.Reflect.route
-            else -> currentRoute
-        }
-
         SharedTransitionLayout {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
-                containerColor = MaterialTheme.colorScheme.background,
-                topBar = {
-                    if (showChrome) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
-                            shadowElevation = 6.dp
-                        ) {
-                            TopAppBar(
-                                title = {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            Icons.Default.Favorite,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(24.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "MindSpace",
-                                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                },
-                                actions = {
-                                    TopBarActions(
-                                        currentRoute = currentRoute,
-                                        onReflectInfoClick = { showReflectHelp = true },
-                                        onSettingsInfoClick = { showSettingsHelp = true }
-                                    )
-                                },
-                                colors = TopAppBarDefaults.topAppBarColors(
-                                    containerColor = Color.Transparent
-                                )
-                            )
-                        }
-                    }
-                },
-                bottomBar = {
-                    if (showChrome) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-                            shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                            shadowElevation = 18.dp
-                        ) {
-                            NavigationBar(
-                                containerColor = Color.Transparent,
-                                contentColor = MaterialTheme.colorScheme.primary,
-                                tonalElevation = 0.dp,
-                                modifier = Modifier.height(86.dp)
-                            ) {
-                                items.forEach { screen ->
-                                    NavigationBarItem(
-                                        icon = { Icon(screen.icon, contentDescription = null) },
-                                        label = { Text(screen.title) },
-                                        selected = currentDestination?.hierarchy?.any { it.route == screen.route } == true ||
-                                            selectedBottomRoute == screen.route,
-                                        onClick = {
-                                            navController.navigate(screen.route) {
-                                                popUpTo(navController.graph.findStartDestination().id) {
-                                                    saveState = true
-                                                }
-                                                launchSingleTop = true
-                                                restoreState = true
-                                            }
-                                        },
-                                        colors = NavigationBarItemDefaults.colors(
-                                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f),
-                                            unselectedIconColor = Color(0xFFA1A1AA),
-                                            unselectedTextColor = Color(0xFFA1A1AA)
-                                        )
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                containerColor = MaterialTheme.colorScheme.background
             ) { innerPadding ->
                 NavHost(
                     navController = navController,
                     startDestination = Screen.Reflect.route,
-                    modifier = Modifier.padding(innerPadding),
+                    modifier = Modifier,
                     enterTransition = { 
                         slideInHorizontally(
                             animationSpec = spring(stiffness = Spring.StiffnessLow),
@@ -264,6 +172,23 @@ fun MindSpaceApp() {
                                     }
                                     launchSingleTop = true
                                 }
+                            },
+                            onTabClick = { tab ->
+                                when (tab) {
+                                    "dump" -> navController.navigate(Screen.Reflect.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                    }
+                                    "plan" -> { /* already here */ }
+                                    "journey" -> navController.navigate(Screen.Journey.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                    }
+                                    "you" -> navController.navigate(Screen.Settings.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                    }
+                                }
                             }
                         )
                     }
@@ -277,43 +202,53 @@ fun MindSpaceApp() {
                                     }
                                     launchSingleTop = true
                                 }
+                            },
+                            onTabClick = { tab ->
+                                when (tab) {
+                                    "dump" -> navController.navigate(Screen.Reflect.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                    }
+                                    "plan" -> navController.navigate(Screen.Organize.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                    }
+                                    "journey" -> { /* already here */ }
+                                    "you" -> navController.navigate(Screen.Settings.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                    }
+                                }
                             }
                         )
                     }
                     composable(Screen.Settings.route) {
-                        SettingsScreen(viewModel)
+                        SettingsScreen(
+                            viewModel = viewModel,
+                            onTabClick = { tab ->
+                                when (tab) {
+                                    "dump" -> navController.navigate(Screen.Reflect.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                    }
+                                    "plan" -> navController.navigate(Screen.Organize.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                    }
+                                    "journey" -> navController.navigate(Screen.Journey.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                    }
+                                    "you" -> { /* already here */ }
+                                }
+                            }
+                        )
                     }
                     composable(Screen.Crisis.route) {
                         CrisisSupportScreen(onClose = { navController.popBackStack() })
                     }
                 }
             }
-        }
-
-        if (showReflectHelp) {
-            HelpDialog(
-                onDismissRequest = { showReflectHelp = false },
-                title = "Reflect",
-                intro = "A few honest words is enough.",
-                items = listOf(
-                    "Type or use the mic. MindSpace will sort it gently.",
-                    "Private Mode keeps this out of Journey.",
-                    "Overwhelmed? takes you to the calmer support screen."
-                )
-            )
-        }
-
-        if (showSettingsHelp) {
-            HelpDialog(
-                onDismissRequest = { showSettingsHelp = false },
-                title = "Settings",
-                intro = "Privacy, reminders, and appearance live here.",
-                items = listOf(
-                    "Private Mode keeps future reflections unsaved.",
-                    "Gentle Check Ins controls reminder-style nudges.",
-                    "Appearance lets you switch between light and dark."
-                )
-            )
         }
     }
 }
